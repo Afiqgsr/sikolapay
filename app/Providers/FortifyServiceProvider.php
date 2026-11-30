@@ -96,10 +96,11 @@ class FortifyServiceProvider extends ServiceProvider
             }
 
             /*
-             * User tidak ditemukan atau password salah.
-             */
+            * User tidak ditemukan, akun nonaktif, atau password salah.
+            */
             if (
                 ! $user ||
+                $user->status !== 'active' ||
                 ! Hash::check($password, $user->password)
             ) {
                 return null;
