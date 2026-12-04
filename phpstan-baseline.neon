@@ -1,34 +1,100 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/Payments/CreateStudentPaymentAction.php
-
-		-
-			message: '#^Right side of && is always true\.$#'
-			identifier: booleanAnd.rightAlwaysTrue
-			count: 1
-			path: app/Actions/Payments/CreateStudentPaymentAction.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$classRoom\.$#'
 			identifier: property.notFound
 			count: 5
-			path: app/Actions/Reports/BuildClassPaymentRecapAction.php
+			path: app/Actions/Admin/Reports/BuildClassPaymentRecapAction.php
 
 		-
 			message: '#^Unable to resolve the template type TGroupKey in call to method Illuminate\\Support\\Collection\<int,App\\Models\\Bill\>\:\:groupBy\(\)$#'
 			identifier: argument.templateType
 			count: 1
-			path: app/Actions/Reports/BuildClassPaymentRecapAction.php
+			path: app/Actions/Admin/Reports/BuildClassPaymentRecapAction.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 3
-			path: app/Actions/Reports/BuildClassPaymentRecapAction.php
+			path: app/Actions/Admin/Reports/BuildClassPaymentRecapAction.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Actions/Admin/Reports/BuildStudentBillRecapAction.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$latestVerification\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Actions/Admin/Reports/BuildStudentBillRecapAction.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$paid_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Actions/Admin/Reports/BuildStudentBillRecapAction.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$paymentMethod\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Actions/Admin/Reports/BuildStudentBillRecapAction.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$proof_of_payment\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Actions/Admin/Reports/BuildStudentBillRecapAction.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$proof_uploaded_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Actions/Admin/Reports/BuildStudentBillRecapAction.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Actions/Admin/Reports/BuildStudentBillRecapAction.php
+
+		-
+			message: '#^Cannot call method translatedFormat\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Actions/Admin/Reports/BuildStudentBillRecapAction.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Actions/Admin/Reports/BuildStudentBillRecapAction.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>paid_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Actions/Admin/Reports/BuildStudentBillRecapAction.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type Illuminate\\Database\\Eloquent\\Model\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Actions/Admin/Reports/BuildStudentBillRecapAction.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Actions/Student/Payments/CreateStudentPaymentAction.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: app/Actions/Student/Payments/CreateStudentPaymentAction.php
 
 		-
 			message: '#^Trait App\\Concerns\\ProfileValidationRules is used zero times and is not analysed\.$#'
@@ -45,12 +111,6 @@ parameters:
 		-
 			message: '#^Method App\\Http\\Controllers\\Admin\\BillController\:\:destroy\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/Admin/BillController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\Admin\\BillController\:\:getValidSemesters\(\) should return Illuminate\\Support\\Collection\<int, string\> but returns Illuminate\\Support\\Collection\<int, non\-falsy\-string\>\.$#'
-			identifier: return.type
 			count: 1
 			path: app/Http/Controllers/Admin/BillController.php
 
@@ -115,7 +175,79 @@ parameters:
 			path: app/Http/Controllers/Admin/DashboardController.php
 
 		-
+			message: '#^Access to an undefined property App\\Models\\ClassRoom\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\ClassRoom\>\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/ReportController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$classRoom\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/ReportController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/ReportController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$latestVerification\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/ReportController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/ReportController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$paid_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/ReportController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$proof_of_payment\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/ReportController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$proof_uploaded_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/ReportController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Admin/ReportController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>created_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Admin/ReportController.php
+
+		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 7
+			path: app/Http/Controllers/Admin/ReportController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>paid_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Admin/ReportController.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type Illuminate\\Database\\Eloquent\\Model\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/Admin/ReportController.php
@@ -427,6 +559,18 @@ parameters:
 			path: app/Http/Middleware/RoleMiddleware.php
 
 		-
+			message: '#^Method App\\Http\\Requests\\Admin\\Bills\\StoreBillRequest\:\:getValidSemesters\(\) should return Illuminate\\Support\\Collection\<int, string\> but returns Illuminate\\Support\\Collection\<int, non\-falsy\-string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Requests/Admin/Bills/StoreBillRequest.php
+
+		-
+			message: '#^Method App\\Http\\Requests\\Admin\\Bills\\UpdateBillRequest\:\:getValidSemesters\(\) should return Illuminate\\Support\\Collection\<int, string\> but returns Illuminate\\Support\\Collection\<int, non\-falsy\-string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Requests/Admin/Bills/UpdateBillRequest.php
+
+		-
 			message: '#^Method App\\Models\\AcademicYear\:\:classRooms\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
 			count: 1
@@ -590,6 +734,12 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$password\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Providers/FortifyServiceProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Providers/FortifyServiceProvider.php

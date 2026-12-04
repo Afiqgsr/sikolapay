@@ -1,15 +1,15 @@
 <?php
 
 /**
- * @property \App\Models\Student $student
- * @property \App\Models\Student $otherStudent
- * @property \App\Models\Bill $bill
- * @property \App\Models\Bill $otherBill
- * @property \App\Models\PaymentMethod $paymentMethod
+ * @property Student $student
+ * @property Student $otherStudent
+ * @property Bill $bill
+ * @property Bill $otherBill
+ * @property PaymentMethod $paymentMethod
  */
 
-use App\Actions\Payments\CreateStudentBatchPaymentsAction;
-use App\Actions\Payments\CreateStudentPaymentAction;
+use App\Actions\Student\Payments\CreateStudentBatchPaymentsAction;
+use App\Actions\Student\Payments\CreateStudentPaymentAction;
 use App\Models\AcademicYear;
 use App\Models\Bill;
 use App\Models\ClassRoom;
@@ -19,6 +19,7 @@ use App\Models\PaymentMethod;
 use App\Models\School;
 use App\Models\Student;
 use App\Models\User;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 beforeEach(function () {
@@ -85,6 +86,7 @@ beforeEach(function () {
         'student_id' => $this->student->id,
         'name' => 'Tuition',
         'amount' => 150000,
+        'billing_period' => now()->startOfMonth()->toDateString(),
         'status' => 'unpaid',
     ]);
 
@@ -92,6 +94,7 @@ beforeEach(function () {
         'student_id' => $this->otherStudent->id,
         'name' => 'Other Tuition',
         'amount' => 200000,
+        'billing_period' => now()->startOfMonth()->toDateString(),
         'status' => 'unpaid',
     ]);
 
@@ -105,14 +108,18 @@ beforeEach(function () {
 });
 
 test('student can create a pending payment for their own bill', function () {
-    $payment = app(CreateStudentPaymentAction::class)->execute(
+    $result = app(CreateStudentPaymentAction::class)->execute(
         $this->bill,
-        $this->student->user_id,
+        $this->student->id,
         $this->paymentMethod->id,
         'payments/proof.jpg',
+        $this->student->user_id,
     );
 
-    expect($payment->bill_id)->toBe($this->bill->id)
+    $payment = $result['payment'];
+
+    expect($result['is_resubmission'])->toBeFalse()
+        ->and($payment->bill_id)->toBe($this->bill->id)
         ->and($payment->payer_id)->toBe($this->student->user_id)
         ->and($payment->payment_method_id)->toBe($this->paymentMethod->id)
         ->and($payment->status)->toBe('pending')
@@ -122,10 +129,11 @@ test('student can create a pending payment for their own bill', function () {
 test('student cannot create a pending payment for another student bill', function () {
     expect(fn () => app(CreateStudentPaymentAction::class)->execute(
         $this->otherBill,
-        $this->student->user_id,
+        $this->student->id,
         $this->paymentMethod->id,
         'payments/proof.jpg',
-    ))->toThrow(HttpException::class, 'Tagihan tidak ditemukan.');
+        $this->student->user_id,
+    ))->toThrow(ModelNotFoundException::class);
 });
 
 test('student cannot create duplicate pending payment for the same bill', function () {
@@ -142,20 +150,21 @@ test('student cannot create duplicate pending payment for the same bill', functi
 
     expect(fn () => app(CreateStudentPaymentAction::class)->execute(
         $this->bill,
-        $this->student->user_id,
+        $this->student->id,
         $this->paymentMethod->id,
         'payments/proof.jpg',
+        $this->student->user_id,
     ))->toThrow(HttpException::class, 'Pembayaran masih menunggu verifikasi.');
 });
 
 test('student can create pending payments for all unpaid eligible bills', function () {
-    $payments = app(CreateStudentBatchPaymentsAction::class)->execute(
+    $result = app(CreateStudentBatchPaymentsAction::class)->execute(
         $this->student->id,
         $this->paymentMethod->id,
         'payments/batch-proof.jpg',
+        $this->student->user_id,
     );
 
-    expect($payments)->toHaveCount(2)
-        ->and($payments[0]->bill_id)->toBe($this->bill->id)
-        ->and($payments[1]->bill_id)->toBe($this->otherBill->id);
+    expect($result['payments'])->toHaveCount(1)
+        ->and($result['payments']->first()->bill_id)->toBe($this->bill->id);
 });

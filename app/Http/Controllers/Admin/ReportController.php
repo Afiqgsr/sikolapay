@@ -59,7 +59,7 @@ class ReportController extends Controller
                 'student.classRoom',
                 'latestPayment.latestVerification',
             ]);
-            
+
         $startBillingPeriod = $request->filled('start_date')
             ? Carbon::parse((string) $request->input('start_date'))->startOfMonth()->toDateString()
             : null;
@@ -568,7 +568,7 @@ class ReportController extends Controller
         $endDate = $request->input('end_date');
         $status = $request->input('status');
 
-        $fileName = 'rincian-transaksi-' . now()->format('YmdHis') . '.csv';
+        $fileName = 'rincian-transaksi-'.now()->format('YmdHis').'.csv';
 
         return response()->streamDownload(function () use (
             $reports,
@@ -587,7 +587,7 @@ class ReportController extends Controller
             }
 
             // BOM agar karakter Bahasa Indonesia terbaca dengan baik di Excel
-            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
 
             // Informasi laporan
             fputcsv($handle, [$school?->name ?? 'SEKOLAH SIKOLAPAY']);
@@ -639,7 +639,7 @@ class ReportController extends Controller
                 } elseif (
                     $payment?->status === 'pending'
                     && $payment?->proof_of_payment
-                    && (!$hasRejectedVerification || $isResubmitted)
+                    && (! $hasRejectedVerification || $isResubmitted)
                 ) {
                     $displayStatus = 'Menunggu Verifikasi';
                 } else {
@@ -673,8 +673,6 @@ class ReportController extends Controller
             'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
         ]);
     }
-
-
 
     /**
      * Menampilkan halaman Pratinjau (Preview) Cetak Laporan Rekapitulasi Tagihan per Siswa.
