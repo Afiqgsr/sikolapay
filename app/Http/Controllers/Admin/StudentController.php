@@ -44,6 +44,9 @@ class StudentController extends Controller
         ]);
     }
 
+    /**
+     * @return Builder<Student>
+     */
     private function filteredStudents(Request $request): Builder
     {
         $query = Student::query()
@@ -80,6 +83,10 @@ class StudentController extends Controller
         return response()->streamDownload(function () use ($students) {
             $handle = fopen('php://output', 'w');
 
+            if ($handle === false) {
+                throw new \RuntimeException('Unable to open CSV output stream.');
+            }
+
             // BOM UTF-8 agar Excel membaca karakter dengan benar
             fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
 
@@ -94,9 +101,9 @@ class StudentController extends Controller
                     $student->name,
                     $student->nis,
                     $student->nisn,
-                    $student->classRoom?->name ?? '-',
-                    $student->classRoom?->academicYear?->name ?? '-',
-                    $student->guardian?->name ?? '-',
+                    $student->classRoom->name ?? '-',
+                    $student->classRoom->academicYear->name ?? '-',
+                    $student->guardian->name ?? '-',
                     $student->status,
                 ]);
             }

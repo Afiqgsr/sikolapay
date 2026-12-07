@@ -8,6 +8,7 @@ use App\Models\Payment;
 use App\Models\Student;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -58,6 +59,9 @@ class PaymentHistoryController extends Controller
         ]);
     }
 
+    /**
+     * @return Builder<Payment>
+     */
     private function filteredPayments(Request $request, Student $student): Builder
     {
         $query = Payment::query()
@@ -135,6 +139,10 @@ class PaymentHistoryController extends Controller
         return response()->streamDownload(function () use ($payments) {
             $handle = fopen('php://output', 'w');
 
+            if ($handle === false) {
+                throw new \RuntimeException('Unable to open CSV output stream.');
+            }
+
             fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
 
             fputcsv($handle, [
@@ -146,12 +154,12 @@ class PaymentHistoryController extends Controller
                 fputcsv($handle, [
                     $index + 1,
                     $payment->payment_number,
-                    $payment->bill?->name ?? '-',
-                    $payment->bill?->billing_period ?? '-',
+                    $payment->bill->name ?? '-',
+                    $payment->bill->billing_period ?? '-',
                     $payment->amount,
-                    $payment->paymentMethod?->name ?? '-',
+                    $payment->paymentMethod->name ?? '-',
                     $payment->status,
-                    $payment->paid_at?->format('d-m-Y H:i') ?? '-',
+                    $payment->paid_at ? Carbon::parse($payment->paid_at)->format('d-m-Y H:i') : '-',
                 ]);
             }
 
