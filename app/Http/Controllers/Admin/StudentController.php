@@ -8,10 +8,10 @@ use App\Models\Guardian;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class StudentController extends Controller
 {
@@ -581,5 +581,4 @@ class StudentController extends Controller
                 'Data siswa berhasil dihapus.'
             );
     }
-    
 }

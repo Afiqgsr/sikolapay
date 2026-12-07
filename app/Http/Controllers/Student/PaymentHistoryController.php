@@ -3,14 +3,14 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Database\Eloquent\Builder;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Models\Bill;
 use App\Models\Payment;
 use App\Models\Student;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PaymentHistoryController extends Controller
 {
@@ -160,5 +160,4 @@ class PaymentHistoryController extends Controller
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
     }
-
 }
