@@ -75,6 +75,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/students', [AdminStudentController::class, 'index'])
         ->name('admin.students.index');
 
+    Route::get('/admin/students/export', [AdminStudentController::class, 'export'])
+        ->name('admin.students.export');
+
     Route::post('/admin/students', [AdminStudentController::class, 'store'])
         ->name('admin.students.store');
 
@@ -212,6 +215,9 @@ Route::middleware(['auth', 'role:student'])->group(function () {
 
     Route::get('/student/payment-history', [PaymentHistoryController::class, 'index'])
         ->name('student.payment-history');
+
+    Route::get('/student/payment-history/export', [PaymentHistoryController::class, 'export'])
+        ->name('student.payment-history.export');
 
     Route::get('/student/payment/{id}', [StudentPaymentController::class, 'create'])
         ->name('student.payment');

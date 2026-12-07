@@ -119,6 +119,8 @@
                 type="button"
                 class="btn-export"
                 id="exportPaymentHistory"
+                data-url="{{ route('student.payment-history.export', request()->only('search', 'year', 'type', 'status')) }}"
+                onclick="window.location.href = this.dataset.url"
             >
 
                 <img

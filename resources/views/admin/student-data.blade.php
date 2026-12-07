@@ -129,10 +129,12 @@
                     type="button"
                     class="btn-export"
                     id="exportStudentData"
+                    data-url="{{ route('admin.students.export', request()->only('search', 'class_room_id')) }}"
+                    onclick="window.location.href = this.dataset.url"
                 >
                     <img
                         src="{{ asset('assets/img/export-data-siswa-admin.svg') }}"
-                        alt=""
+                        alt="Export Data"
                     >
 
                     <span>Export</span>

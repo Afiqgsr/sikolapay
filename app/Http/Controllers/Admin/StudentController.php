@@ -7,6 +7,8 @@ use App\Models\ClassRoom;
 use App\Models\Guardian;
 use App\Models\Student;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -15,30 +17,7 @@ class StudentController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Student::query()
-            ->with([
-                'user',
-                'guardian.user',
-                'classRoom.academicYear',
-            ]);
-
-        if ($request->filled('search')) {
-            $search = $request->search;
-
-            $query->where(function ($studentQuery) use ($search) {
-                $studentQuery
-                    ->where('name', 'like', "%{$search}%")
-                    ->orWhere('nis', 'like', "%{$search}%")
-                    ->orWhere('nisn', 'like', "%{$search}%");
-            });
-        }
-
-        if ($request->filled('class_room_id')) {
-            $query->where(
-                'class_room_id',
-                $request->class_room_id
-            );
-        }
+        $query = $this->filteredStudents($request);
 
         $students = $query
             ->orderBy('name')
@@ -62,6 +41,69 @@ class StudentController extends Controller
             'classRooms' => $classRooms,
             'guardians' => $guardians,
             'totalStudents' => $totalStudents,
+        ]);
+    }
+
+    private function filteredStudents(Request $request): Builder
+    {
+        $query = Student::query()
+            ->with([
+                'user',
+                'guardian.user',
+                'classRoom.academicYear',
+            ]);
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($studentQuery) use ($search) {
+                $studentQuery
+                    ->where('name', 'like', "%{$search}%")
+                    ->orWhere('nis', 'like', "%{$search}%")
+                    ->orWhere('nisn', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('class_room_id')) {
+            $query->where('class_room_id', $request->class_room_id);
+        }
+
+        return $query;
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $students = $this->filteredStudents($request)
+            ->orderBy('name')
+            ->get();
+
+        return response()->streamDownload(function () use ($students) {
+            $handle = fopen('php://output', 'w');
+
+            // BOM UTF-8 agar Excel membaca karakter dengan benar
+            fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
+
+            fputcsv($handle, [
+                'No', 'Nama', 'NIS', 'NISN', 'Kelas',
+                'Tahun Ajaran', 'Wali Murid', 'Status',
+            ]);
+
+            foreach ($students as $index => $student) {
+                fputcsv($handle, [
+                    $index + 1,
+                    $student->name,
+                    $student->nis,
+                    $student->nisn,
+                    $student->classRoom?->name ?? '-',
+                    $student->classRoom?->academicYear?->name ?? '-',
+                    $student->guardian?->name ?? '-',
+                    $student->status,
+                ]);
+            }
+
+            fclose($handle);
+        }, 'data-siswa-'.now()->format('Ymd').'.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
     }
 
@@ -539,4 +581,5 @@ class StudentController extends Controller
                 'Data siswa berhasil dihapus.'
             );
     }
+    
 }

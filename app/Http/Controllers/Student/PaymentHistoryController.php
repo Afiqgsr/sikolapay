@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Database\Eloquent\Builder;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Models\Bill;
 use App\Models\Payment;
 use App\Models\Student;
@@ -18,15 +20,51 @@ class PaymentHistoryController extends Controller
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
+        $query = $this->filteredPayments($request, $student);
+
+        $payments = $query
+            ->latest('created_at')
+            ->paginate(10)
+            ->withQueryString();
+
+        $statQuery = Payment::query()
+            ->whereHas('bill', function ($billQuery) use ($student) {
+                $billQuery->where('student_id', $student->id);
+            });
+
+        $totalTransactions = (clone $statQuery)
+            ->whereYear('created_at', now()->year)
+            ->count();
+
+        $totalPaid = (clone $statQuery)
+            ->where('status', 'paid')
+            ->whereYear('paid_at', now()->year)
+            ->sum('amount');
+
+        $lastPayment = (clone $statQuery)
+            ->where('status', 'paid')
+            ->whereNotNull('paid_at')
+            ->with('bill')
+            ->latest('paid_at')
+            ->first();
+
+        return view('student.payment-history', [
+            'student' => $student,
+            'payments' => $payments,
+            'totalTransactions' => $totalTransactions,
+            'totalPaid' => $totalPaid,
+            'lastPayment' => $lastPayment,
+            'billTypes' => Bill::TYPES,
+        ]);
+    }
+
+    private function filteredPayments(Request $request, Student $student): Builder
+    {
         $query = Payment::query()
             ->whereHas('bill', function ($billQuery) use ($student) {
                 $billQuery->where('student_id', $student->id);
             })
-            ->with([
-                'bill',
-                'paymentMethod',
-                'latestVerification',
-            ]);
+            ->with(['bill', 'paymentMethod', 'latestVerification']);
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -81,39 +119,46 @@ class PaymentHistoryController extends Controller
             }
         }
 
-        $payments = $query
+        return $query;
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $student = Student::query()
+            ->where('user_id', Auth::id())
+            ->firstOrFail();
+
+        $payments = $this->filteredPayments($request, $student)
             ->latest('created_at')
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
 
-        $statQuery = Payment::query()
-            ->whereHas('bill', function ($billQuery) use ($student) {
-                $billQuery->where('student_id', $student->id);
-            });
+        return response()->streamDownload(function () use ($payments) {
+            $handle = fopen('php://output', 'w');
 
-        $totalTransactions = (clone $statQuery)
-            ->whereYear('created_at', now()->year)
-            ->count();
+            fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF));
 
-        $totalPaid = (clone $statQuery)
-            ->where('status', 'paid')
-            ->whereYear('paid_at', now()->year)
-            ->sum('amount');
+            fputcsv($handle, [
+                'No', 'No. Transaksi', 'Tagihan', 'Periode',
+                'Nominal (Rp)', 'Metode Pembayaran', 'Status', 'Tanggal Bayar',
+            ]);
 
-        $lastPayment = (clone $statQuery)
-            ->where('status', 'paid')
-            ->whereNotNull('paid_at')
-            ->with('bill')
-            ->latest('paid_at')
-            ->first();
+            foreach ($payments as $index => $payment) {
+                fputcsv($handle, [
+                    $index + 1,
+                    $payment->payment_number,
+                    $payment->bill?->name ?? '-',
+                    $payment->bill?->billing_period ?? '-',
+                    $payment->amount,
+                    $payment->paymentMethod?->name ?? '-',
+                    $payment->status,
+                    $payment->paid_at?->format('d-m-Y H:i') ?? '-',
+                ]);
+            }
 
-        return view('student.payment-history', [
-            'student' => $student,
-            'payments' => $payments,
-            'totalTransactions' => $totalTransactions,
-            'totalPaid' => $totalPaid,
-            'lastPayment' => $lastPayment,
-            'billTypes' => Bill::TYPES,
+            fclose($handle);
+        }, 'riwayat-pembayaran-'.now()->format('Ymd').'.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
     }
+
 }
